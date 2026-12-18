@@ -178,6 +178,15 @@ case "$1" in
       export BLAZE_SYSROOT_X86_64_UNKNOWN_LINUX_GNU=/usr/x86_64-linux-gnu
     fi
     mkdir -p dist
+    if [[ "$RELEASE_TARGETS" == "x86_64-unknown-linux-gnu" ]]; then
+      export BLAZE_CORES=all
+      bounded 600 "$compiler" warm-toolchain --target x86_64-unknown-linux-gnu --stats
+      mkdir -p target/release/x86_64-unknown-linux-gnu
+      bounded 21000 "$compiler" build --aot-experimental --fast-dev -p blaze-cli --bin blaze --target x86_64-unknown-linux-gnu -o target/release/x86_64-unknown-linux-gnu/blaze "${remote[@]}" --stats
+      gzip -9 -c target/release/x86_64-unknown-linux-gnu/blaze > dist/blaze-x86_64-unknown-linux-gnu.gz
+      tar -C "$shelf" -cf - . | gzip -9 > dist/toolchain-shelf.tar.gz
+      exit 0
+    fi
     read -r -a targets_arr <<< "$RELEASE_TARGETS"
     (( ${#targets_arr[@]} > 0 )) || die "no release targets selected"
     [[ "${targets_arr[0]}" == aarch64-unknown-linux-gnu ]] || die "aarch64-unknown-linux-gnu must build first"
