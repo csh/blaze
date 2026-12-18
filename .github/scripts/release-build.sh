@@ -106,7 +106,7 @@ build_targets() {
     done
     args+=(--out-dir target/release)
   fi
-  bounded "$seconds" "$compiler" build --aot-experimental -p "$package" --bin "$bin" "${args[@]}" "${remote[@]}"
+  bounded "$seconds" "$compiler" build --aot-experimental --fast-dev -p "$package" --bin "$bin" "${args[@]}" "${remote[@]}"
 }
 
 verify_canary() {
@@ -185,9 +185,10 @@ case "$1" in
     cli_targets=("${targets_arr[@]}")
     if [[ "$bootstrap_version" == "blaze 0.20261205.0 ("* ]]; then
       # The installed bootstrap needs a worker cap until the streaming compiler is available.
-      export BLAZE_CORES=16
+      export BLAZE_CORES=all
       bounded 600 "$compiler" warm-toolchain --target aarch64-unknown-linux-gnu --stats
-      build_targets 12000 blaze-cli blaze aarch64-unknown-linux-gnu
+      mkdir -p target/release/aarch64-unknown-linux-gnu
+      bounded 12000 "$compiler" build -p blaze-cli --bin blaze -o target/release/aarch64-unknown-linux-gnu/blaze "${remote[@]}" --stats
       use_native_compiler
       cli_targets=("${targets_arr[@]:1}")
     else
