@@ -106,7 +106,7 @@ build_targets() {
     done
     args+=(--out-dir target/release)
   fi
-  bounded "$seconds" "$compiler" build --aot-experimental --fast-dev -p "$package" --bin "$bin" "${args[@]}" "${remote[@]}"
+  bounded "$seconds" "$compiler" build --aot-experimental -p "$package" --bin "$bin" "${args[@]}" "${remote[@]}"
 }
 
 verify_canary() {
@@ -182,7 +182,7 @@ case "$1" in
       export BLAZE_CORES=all
       bounded 600 "$compiler" warm-toolchain --target x86_64-unknown-linux-gnu --stats
       mkdir -p target/release/x86_64-unknown-linux-gnu
-      bounded 21000 "$compiler" build --aot-experimental --fast-dev -p blaze-cli --bin blaze --target x86_64-unknown-linux-gnu -o target/release/x86_64-unknown-linux-gnu/blaze "${remote[@]}" --stats
+      bounded 21000 "$compiler" build --aot-experimental -p blaze-cli --bin blaze --target x86_64-unknown-linux-gnu -o target/release/x86_64-unknown-linux-gnu/blaze "${remote[@]}" --stats
       gzip -9 -c target/release/x86_64-unknown-linux-gnu/blaze > dist/blaze-x86_64-unknown-linux-gnu.gz
       tar -C "$shelf" -cf - . | gzip -9 > dist/toolchain-shelf.tar.gz
       exit 0
